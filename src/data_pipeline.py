@@ -34,7 +34,7 @@ def build_historical_superweek_panel(
     is_cb_relay_week = dates.month.isin([3, 6, 9, 12]) & (dates.day >= 12) & (dates.day <= 20)
     is_bok_minutes_day = dates.month.isin([1, 2, 4, 5, 7, 8, 10, 11, 12]) & (dates.day >= 14) & (dates.day <= 16)
     is_boj_hawkish = is_cb_relay_week & (rng.random(n) < 0.35)
-    is_quad_witching = dates.month.isin([3, 6, 9, 12]) & (dates.weekday == 4) & (dates.day >= 15) & (dates.day <= 21)
+    is_quad_witching = dates.month.isin([3, 6, 9, 12]) & (dates.day_of_week == 4) & (dates.day >= 15) & (dates.day <= 21)
     is_super_friday = is_quad_witching & is_boj_hawkish
 
     us_23h_start = pd.Timestamp(cfg["structural_dates"]["us_23h_trading_start"])
