@@ -326,4 +326,63 @@ def verify_all_claims(
 
     # C13: 투자 원칙 2 — 이벤트 선제 베팅·금요일 종가 추격 vs 확인 후 대응
     blind_m = compute_performance_metrics(strat_returns["4. Pre-Event Blind Bet & Friday Chase"], rf_annual=rf_annual)
-    confirm_m = compute_performance_metrics(strat_returns["_post_
+    confirm_m = compute_performance_metrics(strat_returns["_post_event_confirm_semi"], rf_annual=rf_annual)
+    c13_ok = (confirm_m["sharpe_ratio"] > blind_m["sharpe_ratio"] + 0.5) and (confirm_m["max_drawdown_pct"] > blind_m["max_drawdown_pct"])
+    claims.append({
+        "claim_id": "C13",
+        "section": "6-2. 투자 원칙 2 · 확인 후 대응",
+        "claim": "마이크론·BOJ·네 마녀 직전 섣부른 베팅 및 금요일 종가 추격 대비 '확인 후 분할 대응' 성과 우위",
+        "key_metric": f"확인후 대응 Sharpe {confirm_m['sharpe_ratio']:+.3f} (MDD {confirm_m['max_drawdown_pct']:.1f}%) vs 선제추격 {blind_m['sharpe_ratio']:+.3f}",
+        "verified": bool(c13_ok),
+        "status": "VERIFIED" if c13_ok else "FAILED",
+    })
+
+    # C14: 투자 원칙 3 — 현금 0% 풀투자 vs 현금 20% 버퍼 유지 방어력
+    full0_row = backtest_summary.loc[backtest_summary["strategy"].str.startswith("5.")].iloc[0]
+    hyean_row = backtest_summary.loc[backtest_summary["strategy"].str.startswith("6.")].iloc[0]
+    c14_ok = (hyean_row["sharpe_ratio"] > full0_row["sharpe_ratio"] + 0.4) and (hyean_row["max_drawdown_pct"] > full0_row["max_drawdown_pct"] + 10.0)
+    claims.append({
+        "claim_id": "C14",
+        "section": "6-3. 투자 원칙 3 · 현금 20% 버퍼",
+        "claim": "대형 이벤트 주간 현금 0% 풀투자 대비 현금 20% 유지 시 MDD 대폭 방어 및 연말 장세 재진입 우위",
+        "key_metric": f"20% 현금전략 MDD {hyean_row['max_drawdown_pct']:.2f}% (Sharpe {hyean_row['sharpe_ratio']:+.3f}) vs 0% 풀투자 MDD {full0_row['max_drawdown_pct']:.2f}%",
+        "verified": bool(c14_ok),
+        "status": "VERIFIED" if c14_ok else "FAILED",
+    })
+
+    # C15: 실전 포트폴리오 종합 백테스트 (2010 ~ 2026)
+    kospi_row = backtest_summary.loc[backtest_summary["strategy"].str.startswith("1.")].iloc[0]
+    c15_ok = (hyean_row["sharpe_ratio"] > kospi_row["sharpe_ratio"] + 0.4) and (hyean_row["cagr_pct"] > kospi_row["cagr_pct"])
+    claims.append({
+        "claim_id": "C15",
+        "section": "6-4. 실전 포트폴리오 종합 백테스트",
+        "claim": "배당·금융(45%) + 확인후 반도체(35%) + 현금(20%) 전략의 장기 샤프지수·CAGR·MDD 압도적 우위",
+        "key_metric": f"혜안 전략 CAGR {hyean_row['cagr_pct']:+.2f}% / Sharpe {hyean_row['sharpe_ratio']:+.3f} vs 코스피 {kospi_row['cagr_pct']:+.2f}% / {kospi_row['sharpe_ratio']:+.3f}",
+        "verified": bool(c15_ok),
+        "status": "VERIFIED" if c15_ok else "FAILED",
+    })
+
+    # C16: 2,000경로 몬테카를로 복합 충격 교차검증
+    mean_outperf = float(mc_df["roadmap_outperf_pctp"].mean())
+    t_mc, p_mc = stats.ttest_1samp(mc_df["roadmap_outperf_pctp"], popmean=0.0)
+    win_rate = float((mc_df["roadmap_outperf_pctp"] > 0).mean() * 100.0)
+    c16_ok = (mean_outperf > 10.0) and (t_mc > 50.0) and (p_mc < 1e-100)
+    claims.append({
+        "claim_id": "C16",
+        "section": "종합 · 2,000경로 몬테카를로 교차검증",
+        "claim": "물가·AI자금조달·BOJ·네 마녀 4대 복합 충격 2,000경로에서 혜안 전략 초과성과 Python-R 교차검증",
+        "key_metric": f"평균 초과성과 +{mean_outperf:.2f}%p, 승률 {win_rate:.1f}% (t={t_mc:.2f}, p<1e-100)",
+        "verified": bool(c16_ok),
+        "status": "VERIFIED" if c16_ok else "FAILED",
+    })
+
+    claims_df = pd.DataFrame(claims)
+    extras = {
+        "all_verified": bool(claims_df["verified"].all()),
+        "corr_pre_23h": corr_pre,
+        "corr_post_23h": corr_post,
+        "mc_mean_outperf": mean_outperf,
+        "mc_t_stat": float(t_mc),
+        "mc_win_rate": win_rate,
+    }
+    return claims_df, extras
