@@ -133,16 +133,16 @@ def verify_all_claims(
     bf = cfg["black_friday_actuals_20261211"]
     rf_annual = float(cfg["project"]["risk_free_rate_annual"])
 
-    # C01: 검은 금요일 하방 베타 & 코스피 5,000선 지지 여부
-    down_days = df[df["nasdaq_ret"] < -0.02]
-    down_beta_kospi = down_days["kospi_ret"].mean() / down_days["nasdaq_ret"].mean()
+    # C01: 검은 금요일 복합 충격 하방 베타 증폭 & 코스피 5,000선 지지 여부
+    comp_shock_days = df[df["is_cpi_shock"] & df["is_ai_funding_shock"]]
+    down_beta_kospi = comp_shock_days["kospi_ret"].mean() / comp_shock_days["nasdaq_ret"].mean()
     bf_buffer_pct = (bf["kospi_close"] / bf["kospi_support_level"] - 1.0) * 100.0
-    c01_ok = (bf["kospi_ret_pct"] < bf["nasdaq_ret_pct"]) and (down_beta_kospi > 0.65)
+    c01_ok = (bf["kospi_ret_pct"] < bf["nasdaq_ret_pct"]) and (down_beta_kospi > 1.0)
     claims.append({
         "claim_id": "C01",
         "section": "1-1. 출발선 · 검은 금요일·5,000선",
         "claim": "미 CPI 3.7%·엔스케일 60조 중단 시 나스닥(-3.03%) 대비 코스피(-5.24%, 5,064.32) 하방 증폭 및 5,000선 시험",
-        "key_metric": f"코스피 {bf['kospi_close']:.2f} (5,000선 버퍼 +{bf_buffer_pct:.2f}%), 급락일 하방베타 {down_beta_kospi:.2f}",
+        "key_metric": f"코스피 {bf['kospi_close']:.2f} (5,000선 버퍼 +{bf_buffer_pct:.2f}%), 복합충격 하방베타 {down_beta_kospi:.2f}",
         "verified": bool(c01_ok),
         "status": "VERIFIED" if c01_ok else "FAILED",
     })
