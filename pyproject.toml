@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyean-dec2026-w3-superweek-quant"
+version = "1.1.0"
+description = "2010-2026 Long-Horizon 16-Claim Quantitative Verification for Dec 2026 W3 Superweek"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scipy>=1.12.0",
+    "matplotlib>=3.8.0",
+    "PyYAML>=6.0.1",
+    "tabulate>=0.9.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
