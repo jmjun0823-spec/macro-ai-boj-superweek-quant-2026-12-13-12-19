@@ -90,11 +90,19 @@ def generate_all_charts(
     sh_labels = ["Goldilocks\n(PPI Calm + Mild Retail)", "Overheat / Inflation\n(PPI·Import·CA CPI)", "Sharp Slowdown\n(Retail·IP·Housing)"]
     bars2 = ax1.bar(sh_labels, sh_vals, color=["#059669", "#DC2626", "#475569"], edgecolor="#0F172A", width=0.52)
     ax1.axhline(0, color="#0F172A", linewidth=0.9)
+    ax1.set_ylim(min(sh_vals) - 0.85, max(sh_vals) + 0.85)
     ax1.set_title("Chart 2A: Inflation & Real-Economy Regime Sharpe (2010-2026)", fontweight="bold")
     ax1.set_ylabel("Annualized Sharpe Ratio (Nasdaq)", fontweight="bold")
     ax1.grid(axis="y")
     for b, v in zip(bars2, sh_vals):
-        ax1.text(b.get_x() + b.get_width() / 2, v + (0.15 if v >= 0 else -0.35), f"{v:+.2f}", ha="center", fontweight="bold")
+        ax1.text(
+            b.get_x() + b.get_width() / 2,
+            v + (0.15 if v >= 0 else -0.15),
+            f"{v:+.2f}",
+            ha="center",
+            va="bottom" if v >= 0 else "top",
+            fontweight="bold",
+        )
 
     df_tmp = df.copy()
     df_tmp["mu_q"] = pd.qcut(df_tmp["mu_hbm_guidance_surprise"], 4, labels=["Q1 (Miss)", "Q2 (Soft)", "Q3 (In-Line)", "Q4 (Beat)"])
@@ -145,11 +153,19 @@ def generate_all_charts(
     vals_3b = [extras["corr_pre_23h"], extras["corr_post_23h"], ye_div, ye_kosdaq]
     bars3b = ax2.bar(cats_3b, vals_3b, color=["#64748B", "#2563EB", "#059669", "#DC2626"], edgecolor="#0F172A", width=0.52)
     ax2.axhline(0, color="#0F172A", linewidth=0.9)
+    ax2.set_ylim(min(vals_3b) - 0.16, max(vals_3b) + 0.16)
     ax2.set_title("Chart 3B: 23h Trading Sync & Year-End Dividend vs Tax-Loss Flow", fontweight="bold")
     ax2.set_ylabel("Correlation (r) / Daily Return (%)", fontweight="bold")
     ax2.grid(axis="y")
     for b, v in zip(bars3b, vals_3b):
-        ax2.text(b.get_x() + b.get_width() / 2, v + (0.03 if v >= 0 else -0.07), f"{v:+.2f}", ha="center", fontweight="bold")
+        ax2.text(
+            b.get_x() + b.get_width() / 2,
+            v + (0.03 if v >= 0 else -0.03),
+            f"{v:+.2f}",
+            ha="center",
+            va="bottom" if v >= 0 else "top",
+            fontweight="bold",
+        )
 
     plt.tight_layout()
     p3 = output_dir / "chart_3_boj_quad_witching_23h_yearend_flow.png"
