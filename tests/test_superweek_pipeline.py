@@ -9,8 +9,11 @@ from src.pipeline_workflow import parse_r_summary, run_pipeline
 def test_end_to_end_16_claims_pipeline(tmp_path: Path) -> None:
     res = run_pipeline(output_dir=tmp_path)
 
+    claims = pd.read_csv(res["claims_path"])
+    failed = claims.loc[~claims["verified"], ["claim_id", "key_metric"]].to_dict("records")
     assert res["claims_count"] == 16
-    assert res["all_verified"] is True
+    assert res["all_verified"] is True, f"Failed claims: {failed}"
+
     assert res["panel_path"].exists()
     assert res["claims_path"].exists()
     assert res["mc_path"].exists()
