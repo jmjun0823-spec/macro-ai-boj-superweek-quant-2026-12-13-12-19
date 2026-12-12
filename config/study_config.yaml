@@ -1,0 +1,43 @@
+project:
+  name: "2026년 12월 3주차(12/13~12/19) 연말 최대 분수령 16대 명제 전수 정량 검증 리포트"
+  start_date: "2010-01-04"
+  end_date: "2026-12-11"
+  freq: "B"
+  random_seed: 42
+  trading_days_per_year: 252
+  risk_free_rate_annual: 0.0325
+
+black_friday_actuals_20261211:
+  us_cpi_nov_yoy_pct: 3.70
+  nscale_project_usd_bn: 40.0
+  nscale_project_krw_tn: 60.0
+  nasdaq_ret_pct: -3.03
+  sp500_ret_pct: -2.81
+  kospi_close: 5064.32
+  kospi_ret_pct: -5.24
+  kospi_support_level: 5000.0
+  kosdaq_ret_pct: -3.82
+
+central_banks_202612:
+  ecb_current_rate_pct: 2.65
+  boe_current_rate_pct: 4.00
+  boj_current_rate_pct: 1.25
+  boj_target_rate_pct: 1.50
+  boj_hikes_in_year: 3
+  micron_buyback_usd_bn: 28.2
+
+structural_dates:
+  us_23h_trading_start: "2026-12-07"
+  kr_dividend_record_date: "2026-12-28"
+  kr_market_close_date: "2026-12-30"
+
+portfolio:
+  cash_buffer_weight: 0.20
+  dividend_finance_weight: 0.45
+  semi_tactical_max_weight: 0.35
+  leverage_multiplier: 2.0
+  leverage_annual_fee: 0.0095
+
+monte_carlo:
+  n_paths: 2000
+  horizon_days: 20
